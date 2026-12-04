@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FARRAS HACKER TYPER V2.1</title>
+<style>
+:root{--g:#39ff78;--line:#164326}*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at top,#0a2111 0,#020603 65%);color:var(--g);font:15px/1.55 Consolas,Monaco,monospace;overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column;padding:18px 20px;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{font-size:clamp(20px,3vw,30px);letter-spacing:3px;margin:0;text-shadow:0 0 14px #39ff7866}.meta{font-size:11px;color:#76bd8d;letter-spacing:1.5px}.badge{border:1px solid #287442;border-radius:20px;padding:5px 10px;font-size:10px}
+.screen{flex:1;min-height:0;border:1px solid var(--line);border-radius:10px;background:#010402;box-shadow:0 0 35px #0009,inset 0 0 30px #0a1b0e;display:flex;flex-direction:column;overflow:hidden}
+.screenhead{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border-bottom:1px solid #102c19;color:#72c98e;font-size:11px}.screenhead-right{display:flex;align-items:center;gap:12px}#exitFocus{display:none;padding:5px 9px;font-size:10px}
+#code{padding:16px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;color:#65ff91;font-size:clamp(12px,1.25vw,15px);text-shadow:0 0 7px #39ff7830}
+.cursor{display:inline-block;width:9px;height:1.1em;background:var(--g);vertical-align:text-bottom;animation:blink .8s steps(2,start) infinite}@keyframes blink{to{visibility:hidden}}
+footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.prompt{font-size:12px;color:#a1e8b3;letter-spacing:1px}.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:11px;letter-spacing:1px;color:var(--g);background:#092012;border:1px solid #287442;border-radius:6px;padding:9px 12px;cursor:pointer}button:hover{background:#12351e}
+.hint{text-align:center;color:#8dffad;font-size:clamp(11px,1.3vw,14px);letter-spacing:2px;text-shadow:0 0 12px #39ff7880;padding:4px}.stats{color:#568d67;font-size:10px}
+body.focus-terminal .app{padding:0;gap:0}
+body.focus-terminal header,body.focus-terminal .hint,body.focus-terminal footer{display:none}
+body.focus-terminal .screen{position:fixed;inset:8px;z-index:20;border-radius:8px}
+body.focus-terminal #exitFocus{display:inline-block}
+@media(max-width:600px){.app{padding:12px}.meta{display:none}#code{padding:12px}body.focus-terminal .screen{inset:5px}}
+</style></head>
+<body><div class="app">
+<header><div><h1>FARRAS://HACKER_TYPER</h1><div class="meta">KEYBOARD-DRIVEN CODE SIMULATOR // V2.1</div></div><span class="badge">● SIMULATION MODE</span></header>
+<section class="screen"><div class="screenhead"><span>ROOT TERMINAL / SOURCE STREAM</span><div class="screenhead-right"><span id="clock">00:00:00</span><button id="exitFocus">EXIT FOCUS</button></div></div><div id="code"><span class="stats">// SYSTEM READY — START TYPING ANY KEYS</span><br><br><span class="cursor"></span></div></section>
+<div class="hint">CREATE A HACK PROPERLY</div>
+<footer><div class="prompt">INPUT: <span id="keycount">0</span> KEYSTROKES &nbsp;|&nbsp; GENERATED: <span id="linecount">0</span> LINES</div>
+<div class="controls"><button id="clear">CLEAR SCREEN</button><button id="speed">SPEED: FAST</button><button id="sound">SOUND: OFF</button><button id="focus">FOCUS TERMINAL</button><button id="focusFull">FOCUS + FULLSCREEN</button><button id="fullscreen">FULLSCREEN</button></div></footer>
+</div>
+<script>
+const code=document.getElementById('code');
+let keys=0,lines=0,speed=0,sound=false,audioCtx=null;
+const snippets=[
+'const secureChannel = await establishEncryptedTunnel();',
+'if (firewall.status === "ACTIVE") {',
+'    const packet = await crypto.encrypt(payload, publicKey);',
+'    network.route(packet, gateway);',
+'}',
+'class PhantomProtocol extends CyberCore {',
+'    constructor(target = "localhost") {',
+'        super(); this.session = createSession(target);',
+'    }',
+'    async initialize() {',
+'        this.status = await runSimulation("HANDSHAKE");',
+'        return this.status === "READY";',
+'    }',
+'}',
+'function generateAccessToken(seed) {',
+'    return hash(seed + Date.now() + randomBytes(16));',
+'}',
+'const matrix = Array.from({ length: 64 }, () => Math.random());',
+'console.log("[SIMULATION] Virtual node initialized");',
+'// Rendering fictional network topology...',
+'// Encrypting imaginary data packets...',
+'// No external systems are contacted.',
+'let response = { status: "SIMULATED", access: "DEMO_ONLY" };',
+'for (const node of virtualNetwork.nodes) {',
+'    node.handshake = await simulateHandshake(node);',
+'}',
+'const checksum = crypto.subtle.digest("SHA-256", buffer);',
+'await visualEngine.render("ACCESS_GRANTED");',
+'// Protocol sequence completed successfully.'
+];
+let snippetIndex=0,charIndex=0,buffer='',displayed='';
+function nextChar(){
+ // Advance to a fresh source line before reading past the current line.
+ if(charIndex>=buffer.length){
+   buffer=snippets[snippetIndex++%snippets.length]+'\n';
+   charIndex=0;
+ }
+ const ch=buffer.charAt(charIndex++);
+ displayed+=ch;
+ if(ch==='\n')lines++;
+ if(displayed.length>26000)displayed=displayed.slice(-19000);
+ code.textContent=displayed;
+ const cursor=document.createElement('span');cursor.className='cursor';code.appendChild(cursor);
+ code.scrollTop=code.scrollHeight;
+ document.getElementById('linecount').textContent=lines;
+}
+function beep(){if(!sound)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=480+Math.random()*280;g.gain.value=.018;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.025)}catch(e){}}
+document.addEventListener('keydown',e=>{
+ if(['F5','F11','F12','Control','Alt','Shift','Meta','Tab'].includes(e.key)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key.length!==1 && e.key!=='Enter' && e.key!=='Backspace')return;
+ e.preventDefault();keys++;document.getElementById('keycount').textContent=keys;
+ for(let i=0;i<[1,3,5][speed];i++)nextChar();beep();
+});
+document.getElementById('clear').onclick=()=>{displayed='';buffer='';charIndex=0;lines=0;code.textContent='';document.getElementById('linecount').textContent='0'};
+document.getElementById('speed').onclick=e=>{speed=(speed+1)%3;e.target.textContent='SPEED: '+['FAST','FASTER','INSANE'][speed]};
+document.getElementById('sound').onclick=e=>{sound=!sound;e.target.textContent='SOUND: '+(sound?'ON':'OFF')};
+function enterFocus(){document.body.classList.add('focus-terminal')}
+function exitFocus(){document.body.classList.remove('focus-terminal');if(document.fullscreenElement)document.exitFullscreen?.()}
+document.getElementById('focus').onclick=enterFocus;
+document.getElementById('focusFull').onclick=async()=>{enterFocus();try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}};
+document.getElementById('exitFocus').onclick=exitFocus;
+document.getElementById('fullscreen').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('focus-terminal')});
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false})}setInterval(tick,1000);tick();
+</script></body></html>
